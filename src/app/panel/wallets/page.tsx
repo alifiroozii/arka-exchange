@@ -285,8 +285,9 @@ export default function WalletsPage() {
                     </Pie>
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "#111318",
-                        borderColor: "#222630",
+                        backgroundColor: "var(--bg-surface)",
+                        borderColor: "var(--border-strong)",
+                        color: "var(--text-main)",
                         borderRadius: 8,
                         fontSize: 12,
                       }}
@@ -490,7 +491,7 @@ export default function WalletsPage() {
         {tab === "withdraw" && (
           <div className="max-w-2xl rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
             {(emergencyLock || globalCircuitBreaker) && (
-              <div className="mb-4 flex items-center gap-2.5 rounded-lg border border-[#F04452]/40 bg-[#F04452]/10 p-3 text-[12px] text-[#FCA5AE]">
+              <div className="mb-4 flex items-center gap-2.5 rounded-lg border border-[var(--accent-sell)]/40 bg-[var(--accent-sell-soft)] p-3 text-[12px] text-[var(--accent-sell)]">
                 <Lock className="h-4 w-4 shrink-0" />
                 {globalCircuitBreaker
                   ? "برداشت‌های خروجی به دلیل فعال بودن Circuit Breaker سراسری متوقف است."
@@ -595,7 +596,7 @@ export default function WalletsPage() {
                 </label>
               </div>
 
-              <div className="flex items-start gap-2 rounded-lg border border-[#D4A853]/30 bg-[#D4A853]/5 p-3 text-[11px] text-[#EBC87E]">
+              <div className="flex items-start gap-2 rounded-lg border border-[var(--accent-gold)]/35 bg-[var(--accent-gold-soft)] p-3 text-[11px] text-[var(--accent-gold)]">
                 <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
                   برداشت‌های معادل ۵,۰۰۰ USDT به بالا به‌صورت خودکار به صف تایید دونفره (Maker-Checker) و بررسی امنیتی ارجاع می‌شوند.

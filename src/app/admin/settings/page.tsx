@@ -65,7 +65,7 @@ export default function AdminSettingsPage() {
                   <span className="text-[13px] font-bold">{item.name}</span>
                   <Lock className="h-3.5 w-3.5 text-[#00B87C]" />
                 </div>
-                <div className="font-mono-ltr mt-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-[11px] text-[#52E5B7]">
+                <div className="font-mono-ltr mt-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-[11px] text-[var(--accent-buy)]">
                   {item.ref}
                 </div>
                 <div className="mt-1.5 text-[10px] text-[var(--text-muted)]">چرخش خودکار کلید: هر ۳۰ روز (Rotate Ready)</div>

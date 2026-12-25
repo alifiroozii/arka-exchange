@@ -146,7 +146,7 @@ export default function AccountPage() {
                   <div className="font-mono-ltr mt-1">+989121001001</div>
                 </div>
               </div>
-              <div className="rounded-lg border border-[#00B87C]/25 bg-[#00B87C]/5 p-3 text-[11px] text-[#52E5B7]">
+              <div className="rounded-lg border border-[var(--accent-buy)]/25 bg-[var(--accent-buy-soft)] p-3 text-[11px] text-[var(--accent-buy)]">
                 توکن‌های احراز هویت در معماری تولیدی آرکا صرفاً در کوکی HttpOnly + Secure + SameSite ذخیره می‌شوند (بدون localStorage).
               </div>
             </div>

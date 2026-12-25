@@ -110,6 +110,7 @@ export default function LandingPage() {
               onClick={toggleTheme}
               className="rounded-lg border border-[var(--border-hairline)] p-2 text-[var(--text-subtle)] hover:text-[var(--text-main)]"
               aria-label="تغییر تم"
+              title={theme === "dark" ? "تغییر به تم روشن" : "تغییر به تم تاریک"}
             >
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -132,13 +133,13 @@ export default function LandingPage() {
 
       {/* Hero with architectural monolith visual */}
       <section className="relative overflow-hidden border-b border-[var(--border-hairline)]">
-        <div className="pointer-events-none absolute inset-0 bg-[#0A0B0E]/30 dark:bg-transparent">
+        <div className="pointer-events-none absolute inset-0 bg-transparent">
           <img
             src="/images/arka-vault-hero.jpg"
             alt="معماری خزانه سرد آرکا"
-            className="h-full w-full object-cover object-left opacity-20 dark:opacity-70"
+            className="h-full w-full object-cover object-left opacity-[0.08] dark:opacity-70"
           />
-          <div className="absolute inset-0 bg-gradient-to-l from-[var(--bg-canvas)] via-[var(--bg-canvas)]/88 to-[var(--bg-canvas)]/35" />
+          <div className="absolute inset-0 bg-gradient-to-l from-[var(--bg-canvas)] via-[var(--bg-canvas)]/92 to-[var(--bg-canvas)]/65 dark:via-[var(--bg-canvas)]/88 dark:to-[var(--bg-canvas)]/35" />
         </div>
 
         <div className="relative mx-auto grid max-w-[1280px] grid-cols-1 items-center gap-10 px-4 py-16 md:px-6 lg:grid-cols-12 lg:py-24">

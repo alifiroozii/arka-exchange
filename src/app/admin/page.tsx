@@ -49,7 +49,7 @@ export default function AdminDashboardPage() {
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-semibold ${
               globalCircuitBreaker
-                ? "border-[#F04452]/40 bg-[#F04452]/15 text-[#FCA5AE]"
+                ? "border-[var(--accent-sell)]/40 bg-[var(--accent-sell-soft)] text-[var(--accent-sell)]"
                 : "border-[#00B87C]/40 bg-[#00B87C]/10 text-[#00B87C]"
             }`}
           >
@@ -167,13 +167,14 @@ export default function AdminDashboardPage() {
                       <stop offset="95%" stopColor="#00B87C" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border-hairline)" />
                   <XAxis dataKey="day" stroke="#6B7280" fontSize={11} />
                   <YAxis stroke="#6B7280" fontSize={11} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "#111318",
-                      borderColor: "#222630",
+                      backgroundColor: "var(--bg-surface)",
+                      borderColor: "var(--border-strong)",
+                      color: "var(--text-main)",
                       borderRadius: 8,
                       fontSize: 12,
                     }}
@@ -189,13 +190,14 @@ export default function AdminDashboardPage() {
             <div className="h-60">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={ADMIN_VOLUME_SERIES}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border-hairline)" />
                   <XAxis dataKey="day" stroke="#6B7280" fontSize={11} />
                   <YAxis stroke="#6B7280" fontSize={11} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "#111318",
-                      borderColor: "#222630",
+                      backgroundColor: "var(--bg-surface)",
+                      borderColor: "var(--border-strong)",
+                      color: "var(--text-main)",
                       borderRadius: 8,
                       fontSize: 12,
                     }}

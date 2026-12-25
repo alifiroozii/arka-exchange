@@ -166,7 +166,7 @@ export default function AiInsightsPage() {
                     "rounded-xl px-3.5 py-2.5 text-[12px] leading-6",
                     m.role === "ai"
                       ? "bg-[var(--bg-canvas)] text-[var(--text-main)] border border-[var(--border-hairline)]"
-                      : "mr-6 bg-[#00B87C]/15 text-[#52E5B7]"
+                      : "mr-6 bg-[var(--accent-buy-soft)] text-[var(--accent-buy)]"
                   )}
                 >
                   {m.text}

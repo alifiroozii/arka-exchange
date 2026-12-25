@@ -34,10 +34,10 @@ export default function RootLayout({
     <html
       lang="fa"
       dir="rtl"
-      className={`dark ${vazirmatn.variable} ${jetbrainsMono.variable}`}
+      className={`${vazirmatn.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen antialiased selection:bg-[#00B87C]/25 selection:text-white">
+      <body className="min-h-screen antialiased selection:bg-[#00B87C]/25 selection:text-[var(--text-main)]">
         <ArkaProvider>
           {children}
           <CommandPalette />

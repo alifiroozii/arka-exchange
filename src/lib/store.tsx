@@ -129,7 +129,7 @@ interface ArkaContextValue {
 const ArkaContext = createContext<ArkaContextValue | null>(null);
 
 export function ArkaProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<"dark" | "light">("light");
   const [privacyMode, setPrivacyMode] = useState(false);
   const [displayCurrency, setDisplayCurrency] = useState<"TMN" | "USDT">("TMN");
   const [emergencyLock, setEmergencyLock] = useState(false);
@@ -167,6 +167,13 @@ export function ArkaProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const match = document.cookie.match(/(?:^|;\s*)arka_theme=(dark|light)/);
+    if (match && match[1] === "dark") {
+      setTheme("dark");
+    }
+  }, []);
+
+  useEffect(() => {
     const root = document.documentElement;
     if (theme === "dark") {
       root.classList.add("dark");
@@ -201,7 +208,14 @@ export function ArkaProvider({ children }: { children: React.ReactNode }) {
 
   const totalEquityUsdt = totalEquityTmn / USDT_TMN_RATE;
 
-  const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
+  const toggleTheme = () => {
+    setTheme((t) => {
+      const next = t === "dark" ? "light" : "dark";
+      const secureFlag = window.location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = `arka_theme=${next}; path=/; max-age=31536000; SameSite=Lax${secureFlag}`;
+      return next;
+    });
+  };
   const togglePrivacy = () => setPrivacyMode((p) => !p);
   const toggleEmergencyLock = () => {
     setEmergencyLock((prev) => {
@@ -739,14 +753,14 @@ export function ArkaProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`max-w-sm rounded-lg border px-4 py-2.5 text-[13px] font-medium backdrop-blur-md transition-all ${
+            className={`max-w-sm rounded-lg border bg-[var(--bg-surface)]/95 px-4 py-2.5 text-[13px] font-medium shadow-lg backdrop-blur-md transition-all ${
               t.tone === "success"
-                ? "border-[#00B87C]/40 bg-[#0A0B0E]/95 text-[#52E5B7]"
+                ? "border-[var(--accent-buy)]/40 text-[var(--accent-buy)]"
                 : t.tone === "error"
-                ? "border-[#F04452]/40 bg-[#0A0B0E]/95 text-[#FCA5AE]"
+                ? "border-[var(--accent-sell)]/40 text-[var(--accent-sell)]"
                 : t.tone === "warning"
-                ? "border-[#D4A853]/40 bg-[#0A0B0E]/95 text-[#EBC87E]"
-                : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-main)]"
+                ? "border-[var(--accent-gold)]/40 text-[var(--accent-gold)]"
+                : "border-[var(--border-strong)] text-[var(--text-main)]"
             }`}
           >
             {t.text}

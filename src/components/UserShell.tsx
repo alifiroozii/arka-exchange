@@ -205,8 +205,8 @@ export function UserShell({
             <button
               onClick={toggleTheme}
               className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-1.5 text-[var(--text-subtle)] hover:text-[var(--text-main)]"
-              title="تغییر تم"
               aria-label="تغییر تم"
+              title={theme === "dark" ? "تغییر به تم روشن" : "تغییر به تم تاریک"}
             >
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
