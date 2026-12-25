@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #f7f8fa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f0f2f5;
+  --bg-hover: #e8ebf0;
+  --border-hairline: #e4e7ec;
+  --border-strong: #cbd0da;
+  --text-main: #0b0d12;
+  --text-body: #2c323e;
+  --text-subtle: #5a6272;
+  --text-muted: #5a6272;
+  --text-dim: #8b93a4;
+  --cta-bg: #0b0d12;
+  --cta-fg: #ffffff;
+  --cta-hover: #1e232e;
+  --accent-buy: #009e6b;
+  --accent-buy-soft: rgba(0, 158, 107, 0.1);
+  --accent-sell: #dc2f40;
+  --accent-sell-soft: rgba(220, 47, 64, 0.1);
+  --accent-gold: #b88b32;
+  --accent-gold-soft: rgba(184, 139, 50, 0.12);
+}
+
+.dark {
+  --bg-canvas: #0a0b0e;
+  --bg-surface: #111318;
+  --bg-elevated: #181b22;
+  --bg-hover: #1f242d;
+  --border-hairline: #222630;
+  --border-strong: #2e3442;
+  --text-main: #f4f5f7;
+  --text-body: #c5cad6;
+  --text-subtle: #8e95a5;
+  --text-muted: #8e95a5;
+  --text-dim: #5a6171;
+  --cta-bg: #f4f5f7;
+  --cta-fg: #0a0b0e;
+  --cta-hover: #ffffff;
+  --accent-buy: #00b87c;
+  --accent-buy-soft: rgba(0, 184, 124, 0.12);
+  --accent-sell: #f04452;
+  --accent-sell-soft: rgba(240, 68, 82, 0.12);
+  --accent-gold: #d4a853;
+  --accent-gold-soft: rgba(212, 168, 83, 0.14);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-main);
+    font-family: var(--font-vazirmatn), system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+
+  * {
+    border-color: var(--border-hairline);
+  }
+}
+
+.font-mono-ltr {
+  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+.num-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+}
+
+.surface-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+}
+
+.btn-primary {
+  background-color: var(--cta-bg);
+  color: var(--cta-fg);
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--cta-hover);
+}
+
+/* Custom minimal scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
