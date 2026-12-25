@@ -16,6 +16,7 @@ import { UserShell } from "@/components/UserShell";
 import { CoinIcon } from "@/components/CoinIcon";
 import { QrCodeSvg } from "@/components/QrCodeSvg";
 import { useArka } from "@/lib/store";
+import { validateCryptoAddress } from "@/lib/security";
 import { cn, formatCompactTmn, formatMoney, maskValue } from "@/lib/format";
 
 const PIE_COLORS = ["#00B87C", "#D4A853", "#627EEA", "#F7931A", "#9CA3AF", "#38BDF8", "#F04452"];
@@ -77,14 +78,20 @@ export default function WalletsPage() {
     setTimeout(() => setCopied(null), 1600);
   };
 
+  const wdCheck = useMemo(() => {
+    if (!wdAddr.trim()) return null;
+    return validateCryptoAddress(activeNet.code, wdAddr);
+  }, [activeNet.code, wdAddr]);
+
   const handleWithdraw = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!wdAddr.trim()) {
-      notify("آدرس مقصد را وارد کنید.", "error");
+    const addrCheck = validateCryptoAddress(activeNet.code, wdAddr);
+    if (!addrCheck.valid) {
+      notify(addrCheck.reason ?? "آدرس مقصد نامعتبر است.", "error");
       return;
     }
-    if (wdOtp.length < 4) {
-      notify("کد تایید دومرحله‌ای (2FA) الزامی است.", "error");
+    if (!/^\d{6}$/.test(wdOtp.trim())) {
+      notify("کد تایید دومرحله‌ای (2FA) باید دقیقاً ۶ رقم عددی باشد.", "error");
       return;
     }
     const ok = submitWithdrawal(activeWallet.coin, activeNet.code, wdAddr.trim(), Number(wdAmount), activeNet.withdrawFee);
@@ -283,7 +290,7 @@ export default function WalletsPage() {
                         borderRadius: 8,
                         fontSize: 12,
                       }}
-                      formatter={(v: number) => [formatCompactTmn(v), "ارزش"]}
+                      formatter={(v) => [formatCompactTmn(Number(v ?? 0)), "ارزش"]}
                     />
                   </PieChart>
                 </ResponsiveContainer>
@@ -534,8 +541,27 @@ export default function WalletsPage() {
                   value={wdAddr}
                   onChange={(e) => setWdAddr(e.target.value)}
                   placeholder={activeWallet.isFiat ? "IR820560081180001234567801" : "T... / 0x... / bc1q..."}
-                  className="font-mono-ltr w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2.5 text-[13px] outline-none"
+                  className={cn(
+                    "font-mono-ltr w-full rounded-lg border bg-[var(--bg-canvas)] px-3 py-2.5 text-[13px] outline-none",
+                    wdCheck
+                      ? wdCheck.valid
+                        ? "border-[#00B87C]/60"
+                        : "border-[#F04452]/70"
+                      : "border-[var(--border-hairline)]"
+                  )}
                 />
+                {wdCheck && (
+                  <span
+                    className={cn(
+                      "mt-1 block text-[11px]",
+                      wdCheck.valid ? "text-[#00B87C]" : "text-[#F04452]"
+                    )}
+                  >
+                    {wdCheck.valid
+                      ? `فرمت آدرس / شبا روی شبکه ${activeNet.code} معتبر است.`
+                      : wdCheck.reason}
+                  </span>
+                )}
               </label>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -558,9 +584,11 @@ export default function WalletsPage() {
                   <span className="mb-1 block text-[12px] text-[var(--text-muted)]">کد تایید دومرحله‌ای (TOTP / 2FA)</span>
                   <input
                     type="text"
+                    inputMode="numeric"
                     maxLength={6}
+                    autoComplete="one-time-code"
                     value={wdOtp}
-                    onChange={(e) => setWdOtp(e.target.value)}
+                    onChange={(e) => setWdOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
                     placeholder="123456"
                     className="font-mono-ltr w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-[13px] tracking-widest outline-none"
                   />

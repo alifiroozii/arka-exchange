@@ -1,20 +1,33 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArkaLogo } from "@/components/brand/ArkaLogo";
 import { useArka } from "@/lib/store";
+import { evaluatePasswordStrength, sanitizeText } from "@/lib/security";
+import { cn } from "@/lib/format";
 
 export default function SignUpPage() {
   const router = useRouter();
   const { notify } = useArka();
   const [country, setCountry] = useState("IR");
   const [mobile, setMobile] = useState("");
+  const [password, setPassword] = useState("");
   const [refCode, setRefCode] = useState("arka73");
+
+  const strength = useMemo(() => evaluatePasswordStrength(password), [password]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!mobile.trim()) {
+      notify("وارد کردن شماره موبایل یا ایمیل الزامی است.", "error");
+      return;
+    }
+    if (!strength.valid) {
+      notify(`رمز عبور قوی نیست: ${strength.missing.join("، ")}`, "error");
+      return;
+    }
     notify("ثبت‌نام دمو انجام شد؛ به مرحله احراز هویت جیبیت منتقل می‌شوید.", "success");
     router.push("/panel/account");
   };
@@ -48,8 +61,9 @@ export default function SignUpPage() {
           <div>
             <label className="mb-1.5 block text-[12px] text-[var(--text-subtle)]">شماره موبایل یا ایمیل</label>
             <input
+              autoComplete="username"
               value={mobile}
-              onChange={(e) => setMobile(e.target.value)}
+              onChange={(e) => setMobile(sanitizeText(e.target.value, 80))}
               placeholder="09120000000"
               className="font-mono-ltr w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2.5 text-[13px] outline-none"
             />
@@ -58,15 +72,40 @@ export default function SignUpPage() {
             <label className="mb-1.5 block text-[12px] text-[var(--text-subtle)]">رمز عبور</label>
             <input
               type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               placeholder="حداقل ۱۰ کاراکتر ترکیبی"
-              className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2.5 text-[13px] outline-none"
+              className="font-mono-ltr w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2.5 text-[13px] outline-none"
             />
+            <div className="mt-2 flex gap-1">
+              {[1, 2, 3, 4].map((level) => (
+                <div
+                  key={level}
+                  className={cn(
+                    "h-1 flex-1 rounded-full transition-colors",
+                    strength.score >= level
+                      ? strength.score === 4
+                        ? "bg-[#00B87C]"
+                        : strength.score >= 2
+                        ? "bg-[#D4A853]"
+                        : "bg-[#F04452]"
+                      : "bg-[var(--bg-elevated)]"
+                  )}
+                />
+              ))}
+            </div>
+            {password.length > 0 && !strength.valid && (
+              <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                موارد لازم: {strength.missing.join(" · ")}
+              </p>
+            )}
           </div>
           <div>
             <label className="mb-1.5 block text-[12px] text-[var(--text-subtle)]">کد معرف (اختیاری)</label>
             <input
               value={refCode}
-              onChange={(e) => setRefCode(e.target.value)}
+              onChange={(e) => setRefCode(sanitizeText(e.target.value, 24).replace(/[^A-Za-z0-9_-]/g, ""))}
               className="font-mono-ltr w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2.5 text-[13px] outline-none"
             />
           </div>

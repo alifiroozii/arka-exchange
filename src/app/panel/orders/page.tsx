@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Download, Search, X } from "lucide-react";
 import { UserShell } from "@/components/UserShell";
 import { useArka } from "@/lib/store";
+import { sanitizeCsvCell } from "@/lib/security";
 import { cn, formatMoney } from "@/lib/format";
 
 export default function OrdersPage() {
@@ -25,18 +26,36 @@ export default function OrdersPage() {
   }, [orders, marketTab, statusFilter, search]);
 
   const exportCsv = () => {
-    const header = "ID,Pair,Market,Type,Side,Price,Amount,Total,Fee,Role,Status,CreatedAt";
+    const header = [
+      "ID",
+      "Pair",
+      "Market",
+      "Type",
+      "Side",
+      "Price",
+      "Amount",
+      "Total",
+      "Fee",
+      "Role",
+      "Status",
+      "CreatedAt",
+    ]
+      .map(sanitizeCsvCell)
+      .join(",");
     const rows = filtered.map((o) =>
-      [o.id, o.pair, o.market, o.type, o.side, o.price, o.amount, o.total, o.fee, o.feeRole, o.status, o.createdAt].join(",")
+      [o.id, o.pair, o.market, o.type, o.side, o.price, o.amount, o.total, o.fee, o.feeRole, o.status, o.createdAt]
+        .map(sanitizeCsvCell)
+        .join(",")
     );
-    const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+    const csvContent = `\uFEFF${[header, ...rows].join("\n")}`;
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = "arka-orders.csv";
     a.click();
     URL.revokeObjectURL(url);
-    notify("فایل CSV سفارشات با موفقیت دانلود شد.", "success");
+    notify("فایل CSV سفارشات با محافظت ضد تزریق فرمول (OWASP) دانلود شد.", "success");
   };
 
   return (

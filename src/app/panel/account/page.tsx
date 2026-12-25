@@ -15,6 +15,11 @@ import {
 } from "lucide-react";
 import { UserShell } from "@/components/UserShell";
 import { useArka } from "@/lib/store";
+import {
+  validateIranianBankCard,
+  validateIranianNationalId,
+  validateIpWhitelist,
+} from "@/lib/security";
 import { cn } from "@/lib/format";
 
 export default function AccountPage() {
@@ -30,6 +35,7 @@ export default function AccountPage() {
     apiKeys,
     createApiKey,
     revokeApiKey,
+    notify,
   } = useArka();
 
   const [tab, setTab] = useState<"profile" | "kyc" | "security" | "cards" | "api">("profile");
@@ -51,6 +57,10 @@ export default function AccountPage() {
 
   const handleAddCard = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!validateIranianBankCard(newCard)) {
+      notify("شماره کارت ۱۶ رقمی نامعتبر است (خطای الگوریتم Luhn).", "error");
+      return;
+    }
     addBankCard(newCard, newBank);
     setNewCard("");
   };
@@ -61,6 +71,15 @@ export default function AccountPage() {
     if (scopeRead) scopes.push("read");
     if (scopeTrade) scopes.push("trade");
     if (scopeWithdraw) scopes.push("withdraw");
+    const ipCheck = validateIpWhitelist(keyIp);
+    if (!ipCheck.valid) {
+      notify(ipCheck.reason ?? "آدرس IP نامعتبر است.", "error");
+      return;
+    }
+    if (scopes.includes("withdraw") && ipCheck.ips.length === 0) {
+      notify("برای کلید با دسترسی برداشت (withdraw)، ثبت حداقل یک IP ثابت الزامی است.", "error");
+      return;
+    }
     createApiKey(keyLabel, scopes.length ? scopes : ["read"], keyIp);
     setKeyLabel("");
     setKeyIp("");
@@ -224,7 +243,13 @@ export default function AccountPage() {
               </div>
 
               <button
-                onClick={submitAdvancedKyc}
+                onClick={() => {
+                  if (!validateIranianNationalId(nationalId)) {
+                    notify("کد ملی واردشده معتبر نیست (خطای چک‌سام ۱۰ رقمی ثبت‌احوال).", "error");
+                    return;
+                  }
+                  submitAdvancedKyc();
+                }}
                 disabled={kycLevel !== "level1"}
                 className="w-full rounded-lg bg-[#00B87C] py-2.5 text-[13px] font-bold text-[#0A0B0E] disabled:opacity-45"
               >
@@ -350,7 +375,7 @@ export default function AccountPage() {
                 </label>
                 <label className="flex items-center gap-1.5">
                   <input type="checkbox" checked={scopeWithdraw} onChange={(e) => setScopeWithdraw(e.target.checked)} />
-                  <span className="font-mono-ltr text-[#F04452]">withdraw (نیازمند 2FA)</span>
+                  <span className="font-mono-ltr text-[#F04452]">withdraw (الزامی: 2FA + IP ثابت)</span>
                 </label>
                 <button type="submit" className="mr-auto rounded-lg bg-[#00B87C] px-4 py-2 text-[12px] font-bold text-[#0A0B0E]">
                   ساخت کلید

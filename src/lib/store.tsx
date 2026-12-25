@@ -2,6 +2,19 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import {
+  sanitizeText,
+  validateCryptoAddress,
+  validateIranianBankCard,
+  validateIpWhitelist,
+  orderInputSchema,
+  withdrawalSchema,
+  fiatDepositSchema,
+  ticketSchema,
+  apiKeySchema,
+  alertSchema,
+  referralCodeSchema,
+} from "./security";
+import {
   INITIAL_ADMIN_USERS,
   INITIAL_AI_INSIGHTS,
   INITIAL_ALERTS,
@@ -223,6 +236,20 @@ export function ArkaProvider({ children }: { children: React.ReactNode }) {
   };
 
   const placeOrder: ArkaContextValue["placeOrder"] = (payload) => {
+    const parsed = orderInputSchema.safeParse({
+      pair: payload.pair,
+      market: payload.market,
+      type: payload.type,
+      side: payload.side,
+      price: payload.price,
+      amount: payload.amount,
+      total: payload.total,
+      fee: payload.fee,
+    });
+    if (!parsed.success) {
+      notify("پارامترهای سفارش نامعتبر است.", "error");
+      return;
+    }
     const id = `${payload.market === "futures" ? "FUT" : "ORD"}-${Math.floor(10000 + Math.random() * 89999)}`;
     const isMarket = payload.type === "market";
     const record: OrderRecord = {
@@ -304,8 +331,28 @@ export function ArkaProvider({ children }: { children: React.ReactNode }) {
       notify("برداشت موقتاً به دلیل فعال بودن قفل اضطراری یا Circuit Breaker مسدود است.", "error");
       return false;
     }
+    if (!twoFactorEnabled) {
+      notify("برای ثبت برداشت، فعال بودن تایید دومرحله‌ای (2FA) الزامی است.", "error");
+      return false;
+    }
+    const schemaCheck = withdrawalSchema.safeParse({
+      coin,
+      network,
+      destination: destination.trim(),
+      amount,
+      fee,
+    });
+    if (!schemaCheck.success) {
+      notify("اطلاعات برداشت نامعتبر است. مبلغ و مقصد را بررسی کنید.", "error");
+      return false;
+    }
+    const addrCheck = validateCryptoAddress(network, destination);
+    if (!addrCheck.valid) {
+      notify(addrCheck.reason ?? "آدرس مقصد نامعتبر است.", "error");
+      return false;
+    }
     const target = wallets.find((w) => w.coin === coin);
-    if (!target || target.buckets.spot < amount || amount <= 0) {
+    if (!target || target.buckets.spot < amount || !Number.isFinite(amount) || amount <= 0) {
       notify("موجودی اسپات کافی نیست یا مقدار نامعتبر است.", "error");
       return false;
     }
@@ -369,7 +416,11 @@ export function ArkaProvider({ children }: { children: React.ReactNode }) {
   };
 
   const submitFiatDeposit: ArkaContextValue["submitFiatDeposit"] = (method, amount) => {
-    if (amount <= 0) return;
+    const parsed = fiatDepositSchema.safeParse({ method, amount });
+    if (!parsed.success) {
+      notify("مبلغ واریز باید بین ۱۰۰,۰۰۰ تومان تا ۵ میلیارد تومان باشد.", "error");
+      return;
+    }
     const fee = method === "identified" ? Math.round(amount * 0.0001) : 0;
     const net = amount - fee;
     setWallets((prev) =>
@@ -400,16 +451,17 @@ export function ArkaProvider({ children }: { children: React.ReactNode }) {
   };
 
   const addBankCard = (cardNumber: string, bankName: string) => {
-    const clean = cardNumber.replace(/\D/g, "").slice(0, 16);
-    if (clean.length < 16) {
-      notify("شماره کارت باید ۱۶ رقم باشد.", "error");
+    const clean = cardNumber.replace(/\D/g, "");
+    if (!validateIranianBankCard(clean)) {
+      notify("شماره کارت ۱۶ رقمی نامعتبر است (خطای چک‌سام Luhn).", "error");
       return;
     }
+    const safeBank = sanitizeText(bankName, 40) || "بانک عضو شتاب";
     const formatted = clean.replace(/(.{4})/g, "$1-").slice(0, 19);
     setBankCards((prev) => [
       {
         id: `CARD-${Date.now()}`,
-        bankName,
+        bankName: safeBank,
         cardNumber: formatted,
         iban: `IR${Math.floor(10000000000000000000 + Math.random() * 89999999999999999999)}`,
         status: "verified",
@@ -422,21 +474,36 @@ export function ArkaProvider({ children }: { children: React.ReactNode }) {
   };
 
   const createApiKey = (label: string, scopes: ("read" | "trade" | "withdraw")[], ip: string) => {
+    const safeLabel = sanitizeText(label, 60) || "کلید جدید";
+    const parsed = apiKeySchema.safeParse({ label: safeLabel, scopes, ipRaw: ip });
+    if (!parsed.success) {
+      notify("عنوان کلید یا محدوده دسترسی (Scope) نامعتبر است.", "error");
+      return;
+    }
+    const ipCheck = validateIpWhitelist(ip);
+    if (!ipCheck.valid) {
+      notify(ipCheck.reason ?? "آدرس IP نامعتبر است.", "error");
+      return;
+    }
+    if (scopes.includes("withdraw") && ipCheck.ips.length === 0) {
+      notify("برای فعال‌سازی دسترسی برداشت (withdraw)، ثبت حداقل یک IP ثابت الزامی است.", "error");
+      return;
+    }
     const rand = Math.random().toString(36).slice(2, 6);
     const tail = Math.random().toString(36).slice(2, 6);
     setApiKeys((prev) => [
       {
         id: `KEY-${Date.now()}`,
-        label: label || "کلید جدید",
+        label: safeLabel,
         keyPreview: `arka_live_${rand}...${tail}`,
         scopes,
-        ipWhitelist: ip ? ip.split(",").map((s) => s.trim()).filter(Boolean) : [],
+        ipWhitelist: ipCheck.ips,
         lastUsed: "هرگز",
         active: true,
       },
       ...prev,
     ]);
-    notify("کلید API جدید با محدودیت Scope و IP ایجاد شد.", "success");
+    notify("کلید API جدید با اعتبارسنجی Scope و IP Whitelist ایجاد شد.", "success");
   };
 
   const revokeApiKey = (id: string) => {
@@ -445,6 +512,11 @@ export function ArkaProvider({ children }: { children: React.ReactNode }) {
   };
 
   const createReferralCode = (mySharePct: number) => {
+    const parsed = referralCodeSchema.safeParse({ mySharePct });
+    if (!parsed.success) {
+      notify("درصد تقسیم سهم باید بین ۰ تا ۳۰ باشد.", "error");
+      return;
+    }
     const code = `arka-${Math.random().toString(36).slice(2, 6)}`;
     setReferralCodes((prev) => [
       ...prev,
@@ -454,11 +526,18 @@ export function ArkaProvider({ children }: { children: React.ReactNode }) {
   };
 
   const addSmartAlert = (asset: string, condition: string, channel: "SMS" | "Telegram" | "Push") => {
+    const safeAsset = sanitizeText(asset, 20);
+    const safeCond = sanitizeText(condition, 160);
+    const parsed = alertSchema.safeParse({ asset: safeAsset, condition: safeCond, channel });
+    if (!parsed.success) {
+      notify("شرح شرط هشدار باید حداقل ۴ کاراکتر معتبر باشد.", "error");
+      return;
+    }
     setAlerts((prev) => [
-      { id: `AL-${Date.now()}`, asset, condition, channel, active: true },
+      { id: `AL-${Date.now()}`, asset: safeAsset, condition: safeCond, channel, active: true },
       ...prev,
     ]);
-    notify(`هشدار هوشمند برای ${asset} روی کانال ${channel} فعال شد.`, "success");
+    notify(`هشدار هوشمند برای ${safeAsset} روی کانال ${channel} فعال شد.`, "success");
   };
 
   const toggleAlert = (id: string) => {
@@ -466,17 +545,24 @@ export function ArkaProvider({ children }: { children: React.ReactNode }) {
   };
 
   const createTicket = (subject: string, department: TicketItem["department"], text: string) => {
+    const safeSubject = sanitizeText(subject, 120);
+    const safeText = sanitizeText(text, 2000);
+    const parsed = ticketSchema.safeParse({ subject: safeSubject, department, text: safeText });
+    if (!parsed.success) {
+      notify("موضوع (حداقل ۳ کاراکتر) و متن تیکت (حداقل ۵ کاراکتر) الزامی است.", "error");
+      return;
+    }
     const id = `TKT-${Math.floor(4900 + Math.random() * 99)}`;
     setTickets((prev) => [
       {
         id,
         userId: "USR-1001",
         userName: "علی فیروزی",
-        subject,
+        subject: safeSubject,
         department,
         status: "UserCreated",
         updatedAt: "1405/10/04 اکنون",
-        messages: [{ sender: "user", author: "علی فیروزی", text, time: "اکنون" }],
+        messages: [{ sender: "user", author: "علی فیروزی", text: safeText, time: "اکنون" }],
       },
       ...prev,
     ]);
@@ -484,6 +570,11 @@ export function ArkaProvider({ children }: { children: React.ReactNode }) {
   };
 
   const replyTicket = (id: string, sender: "user" | "admin", text: string) => {
+    const safeText = sanitizeText(text, 2000);
+    if (!safeText) {
+      notify("متن پاسخ نمی‌تواند خالی باشد.", "error");
+      return;
+    }
     setTickets((prev) =>
       prev.map((t) =>
         t.id === id
@@ -496,7 +587,7 @@ export function ArkaProvider({ children }: { children: React.ReactNode }) {
                 {
                   sender,
                   author: sender === "admin" ? "کارشناس آرکا" : "علی فیروزی",
-                  text,
+                  text: safeText,
                   time: "اکنون",
                 },
               ],

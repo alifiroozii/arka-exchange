@@ -66,16 +66,18 @@ export default function AdminSecurityPage() {
               details: "ارتباط ایزوله فقط از طریق تونل mTLS + WireGuard بدون پورت عمومی باز",
             },
             {
-              title: "سخت‌سازی وب و هدرهای امنیتی (OWASP)",
-              status: "A+ Grade",
+              title: "سخت‌سازی وب، CSP و هسته Next.js 16.5.3",
+              status: "A+ Grade · Strict CSP",
               icon: ShieldCheck,
-              details: "CSP, HSTS, X-Frame-Options: DENY, HttpOnly Cookies و مسدودسازی کامل CORS wildcard",
+              details:
+                "Next.js 16.5.3 + React 19.3.1 · CSP سخت‌گیرانه بدون unsafe-eval در Production، هدرهای HSTS/COOP/CORP/X-Frame-Options: DENY، no-store روی پنل و ادمین، و X-Robots-Tag: noindex.",
             },
             {
-              title: "مدیریت اسرار و بکاپ‌های تغییرناپذیر",
-              status: "Vault Sealed / WORM ON",
+              title: "لایه مرزی proxy.ts و اعتبارسنجی Zod v4",
+              status: "Active · Zero Wildcard",
               icon: Lock,
-              details: "عدم ذخیره Secret در کد یا دیتابیس — تمام کلیدها از HashiCorp Vault خوانده می‌شوند",
+              details:
+                "مسدودسازی متدهای TRACE/TRACK/CONNECT، جلوگیری از Path Traversal و Open Redirect، بررسی Same-Origin ضد CSRF، خنثی‌سازی Bidi/XSS و CSV Formula Injection، و چک‌سام IBAN/Luhn/کدملی/آدرس رمزارز.",
             },
           ].map((card) => {
             const Icon = card.icon;
